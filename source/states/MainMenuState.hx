@@ -58,7 +58,8 @@ class MainMenuState extends MusicBeatState
 		var bg:FlxSprite = new FlxSprite(-80).loadGraphic(Paths.image('menuBG'));
 		bg.antialiasing = ClientPrefs.data.antialiasing;
 		bg.scrollFactor.set(0, yScroll);
-		bg.setGraphicSize(Std.int(bg.width * 1.175));
+		bg.scrollFactor.set(0, 0); // vs yayo: the picture stays put and fits the screen
+		bg.setGraphicSize(FlxG.width, FlxG.height);
 		bg.updateHitbox();
 		bg.screenCenter();
 		add(bg);
@@ -69,7 +70,8 @@ class MainMenuState extends MusicBeatState
 		magenta = new FlxSprite(-80).loadGraphic(Paths.image('menuDesat'));
 		magenta.antialiasing = ClientPrefs.data.antialiasing;
 		magenta.scrollFactor.set(0, yScroll);
-		magenta.setGraphicSize(Std.int(magenta.width * 1.175));
+		magenta.scrollFactor.set(0, 0);
+		magenta.setGraphicSize(FlxG.width, FlxG.height);
 		magenta.updateHitbox();
 		magenta.screenCenter();
 		magenta.visible = false;
@@ -94,14 +96,12 @@ class MainMenuState extends MusicBeatState
 			rightItem.x -= rightItem.width;
 		}
 
-		var psychVer:FlxText = new FlxText(12, FlxG.height - 44, 0, "Psych Engine v" + psychEngineVersion, 12);
-		psychVer.scrollFactor.set();
-		psychVer.setFormat(Paths.font("vcr.ttf"), 16, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
-		add(psychVer);
-		var fnfVer:FlxText = new FlxText(12, FlxG.height - 24, 0, "Friday Night Funkin' v" + Application.current.meta.get('version'), 12);
-		fnfVer.scrollFactor.set();
-		fnfVer.setFormat(Paths.font("vcr.ttf"), 16, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
-		add(fnfVer);
+		// vs yayo: the 12 hour clock under the logo
+		clockTxt = new FlxText(CLOCK_X - 200, CLOCK_Y, 400, '', CLOCK_SIZE);
+		clockTxt.scrollFactor.set();
+		clockTxt.setFormat(Paths.font("vcr.ttf"), CLOCK_SIZE, CLOCK_COLOR, CENTER);
+		add(clockTxt);
+		updateClock();
 		changeItem();
 
 		#if ACHIEVEMENTS_ALLOWED
@@ -141,11 +141,34 @@ class MainMenuState extends MusicBeatState
 		return menuItem;
 	}
 
+	// vs yayo clock (the logo is part of images/menuBG.png)
+	var CLOCK_X:Float = 1048;   // middle of the clock
+	var CLOCK_Y:Float = 96;     // top of the clock
+	var CLOCK_SIZE:Int = 48;
+	var CLOCK_COLOR:Int = 0xFFE80008;
+	var clockTxt:FlxText;
+	var lastMinute:Int = -1;
+
+	function updateClock()
+	{
+		var now = Date.now();
+		var minute:Int = now.getMinutes();
+		if (minute == lastMinute) return;
+		lastMinute = minute;
+
+		var hour:Int = now.getHours();
+		var suffix:String = hour >= 12 ? 'PM' : 'AM';
+		hour = hour % 12;
+		if (hour == 0) hour = 12;
+		clockTxt.text = StringTools.lpad(Std.string(hour), '0', 2) + ':' + StringTools.lpad(Std.string(minute), '0', 2) + ' ' + suffix;
+	}
+
 	var selectedSomethin:Bool = false;
 
 	var timeNotMoving:Float = 0;
 	override function update(elapsed:Float)
 	{
+		updateClock();
 		if (FlxG.sound.music.volume < 0.8)
 			FlxG.sound.music.volume = Math.min(FlxG.sound.music.volume + 0.5 * elapsed, 0.8);
 
