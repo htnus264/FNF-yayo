@@ -2415,6 +2415,13 @@ class PlayState extends MusicBeatState
 			}
 		}
 
+		// beating this song corrupts the menus
+		if (Paths.formatToSongPath(SONG.song) == 'hater') // change to your trigger song
+		{
+			FlxG.save.data.corrupted = true;
+			FlxG.save.flush();
+		}
+
 		timeBar.visible = false;
 		timeTxt.visible = false;
 		canPause = false;

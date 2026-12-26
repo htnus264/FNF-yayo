@@ -34,7 +34,7 @@ class Paths
 			dumpExclusions.push(key);
 	}
 
-	public static var dumpExclusions:Array<String> = ['assets/shared/music/freakyMenu.$SOUND_EXT'];
+	public static var dumpExclusions:Array<String> = ['assets/shared/music/freakyMenu.$SOUND_EXT', 'assets/shared/music/freakyMenu-dark.$SOUND_EXT'];
 	// haya I love you for the base cache dump I took to the max
 	public static function clearUnusedMemory()
 	{
@@ -208,8 +208,12 @@ class Paths
 	inline static public function sound(key:String, ?modsAllowed:Bool = true):Sound
 		return returnSound('sounds/$key', modsAllowed);
 
-	inline static public function music(key:String, ?modsAllowed:Bool = true):Sound
+	static public function music(key:String, ?modsAllowed:Bool = true):Sound
+	{
+		// after the trigger song, every menu gets the dark track
+		if (key == 'freakyMenu' && flixel.FlxG.save.data.corrupted == true) key = 'freakyMenu-dark';
 		return returnSound('music/$key', modsAllowed);
+	}
 
 	inline static public function inst(song:String, ?modsAllowed:Bool = true):Sound
 		return returnSound('${formatToSongPath(song)}/Inst', 'songs', modsAllowed);
